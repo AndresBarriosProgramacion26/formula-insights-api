@@ -71,10 +71,11 @@ def test_labels_hold_route_templates_never_raw_paths(sqlite_engine):
     with TestClient(app) as client:
         client.get("/seasons/1987/races")
         client.get("/seasons/1987/standings/drivers")
-        text = client.get("/metrics").text
+        routes = {sample.labels["http_route"] for sample in scrape(client)}
 
-    assert "1987" not in text
-    assert 'http_route="/seasons/{year}/standings/drivers"' in text
+    assert "/seasons/{year}/races" in routes
+    assert "/seasons/{year}/standings/drivers" in routes
+    assert all("1987" not in route for route in routes)
 
 
 def test_health_readiness_and_metrics_are_not_measured(sqlite_engine):
